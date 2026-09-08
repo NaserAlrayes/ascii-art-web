@@ -33,32 +33,25 @@ Status codes:
 | 200  | Request served successfully |
 | 400  | Empty input, input over 50 characters, or a character outside the printable ASCII range the banner supports |
 | 404  | Unknown route, or an unknown banner name |
+| 405  | Wrong HTTP method for the route (e.g. `POST /` or `GET /ascii-art`) |
 | 500  | Unexpected server-side failure |
 
 ## Implementation details
 
-- `banner.go` — `loadBanner` reads a banner file (e.g. `standard.txt`) into
-  lines. Each printable ASCII character (`' '` through `'~'`) occupies a fixed
-  9-line block in the file: 8 rows of art followed by a blank separator line.
-  `artLine` maps a character and row number directly to the right line by
-  index arithmetic, since the character's ASCII code determines its position
-  in the file (`(char - ' ') * blockSize + 1 + row`).
-- `banners.go` — loads all three banner files once at startup into an
-  in-memory `map[string][]string`, keyed by the name used in the HTML form
-  (`standard`, `shadow`, `thinkertoy`). This fails fast on startup if a
-  banner file is missing, and means requests never touch the filesystem.
-- `render.go` — `render` takes the raw input string and the loaded banner
-  lines. Input is split on literal `\n` into segments (so a user can submit
-  multi-line text); each non-empty segment is drawn row-by-row by looking up
-  every character's art line and concatenating them horizontally, then the
-  resulting blocks are joined with newlines between them.
-- `main.go` — a `net/http.ServeMux` wires up the two routes. `GET /` renders
-  the template with an empty result. `POST /ascii-art` parses the submitted
-  form, validates the text length and banner name, calls `render`, and
-  re-renders the same template with either the ASCII art or an error message
-  filled in — so the result appears on the home page rather than a separate
-  page, and the user's last input/selection stays in the form.
-- `templates/index.html` — a single `html/template` page with a text input,
-  radio buttons for the three banners, and a `<pre>` block for the result.
-  Using `html/template` (not `text/template`) auto-escapes the input, so
-  there's no HTML-injection risk from what the user typed.
+Each banner file (`standard.txt`, `shadow.txt`, `thinkertoy.txt`) stores every
+printable ASCII character as a fixed 9-line block: 8 rows of art plus a blank
+separator. Since characters are stored in ASCII order, we can jump straight
+to any character's art with simple index math instead of searching — that's
+what `banner.go` does. `banners.go` loads all three files into memory once at
+startup, so a bad or missing file fails immediately instead of breaking a
+random request later.
+
+`render.go` takes user input and the loaded banner, splits the input on
+newlines (so multi-line text works), and draws each line's art row by row,
+character by character.
+
+`main.go` wires up the two routes with `net/http.ServeMux`. The POST handler
+validates the input, calls `render`, and re-renders the same page with either
+the result or an error — so nothing redirects and the user's last input stays
+in the form. `templates/index.html` uses `html/template`, which auto-escapes
+user input and closes off any HTML-injection risk.
