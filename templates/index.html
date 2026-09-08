@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASCII Art Web</title>
+<style>
+  :root { color-scheme: dark; }
+  body {
+    font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #1e1e2e;
+    color: #cdd6f4;
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 20px 60px;
+  }
+  h1 { color: #89b4fa; }
+  form {
+    background: #313244;
+    padding: 24px;
+    border-radius: 10px;
+    margin-bottom: 24px;
+  }
+  textarea {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 16px;
+    font-family: inherit;
+    box-sizing: border-box;
+    margin-bottom: 16px;
+    border-radius: 6px;
+    border: none;
+    background: #1e1e2e;
+    color: #cdd6f4;
+    resize: vertical;
+  }
+  fieldset {
+    border: none;
+    padding: 0;
+    margin: 0 0 16px;
+  }
+  legend {
+    padding: 0 0 8px;
+    font-size: 14px;
+    color: #a6adc8;
+  }
+  .banners label {
+    margin-right: 20px;
+    cursor: pointer;
+  }
+  button {
+    background: #89b4fa;
+    color: #1e1e2e;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 15px;
+  }
+  button:hover { background: #74c7ec; }
+  pre.result {
+    background: #11111b;
+    padding: 16px;
+    border-radius: 10px;
+    overflow-x: auto;
+    line-height: 1.15;
+  }
+  .error {
+    color: #f38ba8;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+  <h1>ASCII Art Generator</h1>
+
+  <form action="/ascii-art" method="POST" id="ascii-form">
+    <textarea
+      id="text-input"
+      name="text"
+      placeholder="Type something..."
+      maxlength="50"
+      rows="3"
+      required
+    >{{.Text}}</textarea>
+
+    <fieldset class="banners">
+      <legend>Banner</legend>
+      <label>
+        <input type="radio" name="banner" value="standard" {{if eq .Banner "standard"}}checked{{end}}>
+        Standard
+      </label>
+      <label>
+        <input type="radio" name="banner" value="shadow" {{if eq .Banner "shadow"}}checked{{end}}>
+        Shadow
+      </label>
+      <label>
+        <input type="radio" name="banner" value="thinkertoy" {{if eq .Banner "thinkertoy"}}checked{{end}}>
+        Thinkertoy
+      </label>
+    </fieldset>
+
+    <button type="submit">Generate</button>
+  </form>
+
+  {{if .Error}}
+    <p class="error">{{.Error}}</p>
+  {{end}}
+
+  {{if .Result}}
+    <pre class="result">{{.Result}}</pre>
+  {{end}}
+</body>
+</html>
