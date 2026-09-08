@@ -19,13 +19,12 @@ func main() {
 		log.Fatalf("parsing templates: %v", err)
 	}
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("/", handleIndex)
-	mux.HandleFunc("/ascii-art", handleAsciiArt)
+	http.HandleFunc("/", handleIndex)
+	http.HandleFunc("/ascii-art", handleAsciiArt)
 
-	const addr = ":8080"
-	log.Printf("listening on http://localhost%s", addr)
-	if err := http.ListenAndServe(addr, mux); err != nil {
+	const addr = "127.0.0.1:8080"
+	log.Printf("listening on http://localhost:8080")
+	if err := http.ListenAndServe(addr, nil); err != nil {
 		log.Fatal(err)
 	}
 }
