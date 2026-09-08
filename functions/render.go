@@ -1,4 +1,4 @@
-package main
+package functions
 
 import "strings"
 
@@ -10,11 +10,11 @@ import "strings"
 // of being treated as a line break.
 const newline = "\n"
 
-// render turns input into ASCII art using the given banner lines.
+// Render turns input into ASCII art using the given banner lines.
 // The input is split on newline characters into segments; each non-empty
 // segment becomes a block of 8 rows, and the blocks are joined with a
 // single newline between them.
-func render(input string, lines []string) (string, error) {
+func Render(input string, lines []string) (string, error) {
 	segments := strings.Split(input, newline)
 	blocks := make([]string, 0, len(segments))
 	drewArt := false

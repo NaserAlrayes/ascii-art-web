@@ -4,6 +4,8 @@ import (
 	"log"
 	"net/http"
 	"strings"
+
+	"ascii-art-web/functions"
 )
 
 // maxInputLength mirrors the CLI version's limit: 50 characters of input.
@@ -65,14 +67,14 @@ func handleAsciiArt(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	lines, ok := banners[data.Banner]
+	lines, ok := functions.Banners[data.Banner]
 	if !ok {
 		data.Error = "Unknown banner: " + data.Banner
 		renderPage(w, http.StatusNotFound, data)
 		return
 	}
 
-	out, err := render(data.Text, lines)
+	out, err := functions.Render(data.Text, lines)
 	if err != nil {
 		// The only error render/artLine can return is an out-of-range
 		// character, which is a bad request, not a server failure.

@@ -1,4 +1,4 @@
-package main
+package functions
 
 import (
 	"fmt"
@@ -7,7 +7,7 @@ import (
 )
 
 const (
-	// charHeight is the number of lines each character o	ccupies in a banner file.
+	// charHeight is the number of lines each character occupies in a banner file.
 	charHeight = 8
 	// blockSize is charHeight plus the blank separator line that follows it.
 	blockSize = charHeight + 1
