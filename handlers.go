@@ -18,7 +18,7 @@ type pageData struct {
 	Error  string // a user-facing error message, empty when there is none
 }
 
-// handleIndex serves the main page. http.ServeMux routes every unmatched
+// handleIndex serves the main page. Go's router sends every unmatched
 // path to "/", so paths other than the exact root are reported as 404.
 func handleIndex(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/" {

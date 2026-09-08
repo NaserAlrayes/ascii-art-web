@@ -19,7 +19,7 @@ func main() {
 		log.Fatalf("parsing templates: %v", err)
 	}
 
-	http.HandleFunc("/", handleIndex)
+	http.HandleFunc("/", handleIndex) //
 	http.HandleFunc("/ascii-art", handleAsciiArt)
 
 	const addr = "127.0.0.1:8080"
