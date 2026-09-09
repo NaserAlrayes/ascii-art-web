@@ -21,18 +21,6 @@ type pageData struct {
 	Error  string // a user-facing error message, empty when there is none
 }
 
-func recoverMiddleware(next http.HandlerFunc) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		defer func() {
-			if rec := recover(); rec != nil {
-				log.Printf("panic recovered: %v", rec)
-				http.Error(w, "500 internal server error", http.StatusInternalServerError)
-			}
-		}()
-		next(w, r)
-	}
-}
-
 // handleIndex serves the main page. Go's router sends every unmatched
 // path to "/", so paths other than the exact root are reported as 404.
 func handleIndex(w http.ResponseWriter, r *http.Request) {
