@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"log"
 	"net/http"
 	"strings"
@@ -18,6 +19,18 @@ type pageData struct {
 	Banner string // the banner currently selected, echoed back into the radios
 	Result string // the rendered ASCII art, empty until a successful POST
 	Error  string // a user-facing error message, empty when there is none
+}
+
+func recoverMiddleware(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		defer func() {
+			if rec := recover(); rec != nil {
+				log.Printf("panic recovered: %v", rec)
+				http.Error(w, "500 internal server error", http.StatusInternalServerError)
+			}
+		}()
+		next(w, r)
+	}
 }
 
 // handleIndex serves the main page. Go's router sends every unmatched
@@ -96,8 +109,15 @@ func handleAsciiArt(w http.ResponseWriter, r *http.Request) {
 // are the template failing after headers are already sent, so they can only
 // be logged, not turned into a different HTTP response.
 func renderPage(w http.ResponseWriter, status int, data pageData) {
-	w.WriteHeader(status)
-	if err := tmpl.Execute(w, data); err != nil {
+	var buf bytes.Buffer
+
+	if err := tmpl.Execute(&buf, data); err != nil { // render into memory
 		log.Printf("template execute error: %v", err)
+		http.Error(w, "500 internal server error", http.StatusInternalServerError)
+		return
 	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(status)
+	buf.WriteTo(w) // now send it
 }
