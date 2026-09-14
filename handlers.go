@@ -9,20 +9,15 @@ import (
 	"ascii-art-web/functions"
 )
 
-// maxInputLength mirrors the CLI version's limit: 50 characters of input.
 const maxInputLength = 50
 
-// pageData is everything the template needs to render the page, whether
-// it's the empty initial GET / or the result of a POST /ascii-art.
 type pageData struct {
-	Text   string // the text the user typed, echoed back into the input
-	Banner string // the banner currently selected, echoed back into the radios
-	Result string // the rendered ASCII art, empty until a successful POST
-	Error  string // a user-facing error message, empty when there is none
+	Text   string
+	Banner string
+	Result string
+	Error  string
 }
 
-// handleIndex serves the main page. Go's router sends every unmatched
-// path to "/", so paths other than the exact root are reported as 404.
 func handleIndex(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/" {
 		http.Error(w, "404 not found", http.StatusNotFound)
@@ -35,8 +30,6 @@ func handleIndex(w http.ResponseWriter, r *http.Request) {
 	renderPage(w, http.StatusOK, pageData{Banner: "standard"})
 }
 
-// handleAsciiArt validates the submitted text and banner, renders the art,
-// and re-displays the home page with the result (or an error) filled in.
 func handleAsciiArt(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "405 method not allowed", http.StatusMethodNotAllowed)
@@ -47,9 +40,6 @@ func handleAsciiArt(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Browsers submit <textarea> line breaks as "\r\n", not a bare "\n".
-	// Normalise here so a real newline is treated as a single line break
-	// instead of leaving a stray '\r' that has no art.
 	text := strings.ReplaceAll(r.FormValue("text"), "\r\n", "\n")
 
 	data := pageData{
@@ -77,14 +67,12 @@ func handleAsciiArt(w http.ResponseWriter, r *http.Request) {
 
 	out, err := functions.Render(data.Text, lines)
 	if err != nil {
-		// The only error render/artLine can return is an out-of-range
-		// character, which is a bad request, not a server failure.
 		if strings.Contains(err.Error(), "unsupported character") {
 			data.Error = err.Error()
 			renderPage(w, http.StatusBadRequest, data)
 			return
 		}
-		data.Error = "Internal error while rendering."
+		data.Error = " 500 Internal error while rendering."
 		renderPage(w, http.StatusInternalServerError, data)
 		return
 	}
@@ -93,9 +81,6 @@ func handleAsciiArt(w http.ResponseWriter, r *http.Request) {
 	renderPage(w, http.StatusOK, data)
 }
 
-// renderPage writes the status code and executes the template. Errors here
-// are the template failing after headers are already sent, so they can only
-// be logged, not turned into a different HTTP response.
 func renderPage(w http.ResponseWriter, status int, data pageData) {
 	var buf bytes.Buffer
 
@@ -107,5 +92,5 @@ func renderPage(w http.ResponseWriter, status int, data pageData) {
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(status)
-	buf.WriteTo(w) // now send it
+	buf.WriteTo(w) // now send it 
 }
