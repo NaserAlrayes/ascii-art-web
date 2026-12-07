@@ -20,11 +20,11 @@ type pageData struct {
 
 func handleIndex(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/" {
-		http.Error(w, "404 not found", http.StatusNotFound)
+		renderError(w, http.StatusNotFound, "Page not found.")
 		return
 	}
 	if r.Method != http.MethodGet {
-		http.Error(w, "405 method not allowed", http.StatusMethodNotAllowed)
+		renderError(w, http.StatusMethodNotAllowed, "Method not allowed.")
 		return
 	}
 	renderPage(w, http.StatusOK, pageData{Banner: "standard"})
@@ -32,11 +32,11 @@ func handleIndex(w http.ResponseWriter, r *http.Request) {
 
 func handleAsciiArt(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		http.Error(w, "405 method not allowed", http.StatusMethodNotAllowed)
+		renderError(w, http.StatusMethodNotAllowed, "Method not allowed.")
 		return
 	}
 	if err := r.ParseForm(); err != nil {
-		http.Error(w, "400 bad request: could not parse form", http.StatusBadRequest)
+		renderError(w, http.StatusBadRequest, "Could not read the form.")
 		return
 	}
 
@@ -92,5 +92,13 @@ func renderPage(w http.ResponseWriter, status int, data pageData) {
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(status)
-	buf.WriteTo(w) // now send it 
+	buf.WriteTo(w) // now send it
+}
+
+// renderError shows an error message on the normal styled page.
+func renderError(w http.ResponseWriter, status int, msg string) {
+	renderPage(w, status, pageData{
+		Banner: "standard",
+		Error:  msg,
+	})
 }
